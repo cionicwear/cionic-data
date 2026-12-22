@@ -335,6 +335,20 @@ class Kinematics:
         self.pp.close()
         self.pp = None
 
+    def drift_comp(self, group, control_pos, control_stream, drift_pos, drift_stream):
+        # drift compensation assumes the control stream and the drift stream last the same overall duration 
+        # it then applies the total delta between the streams by splitting it uniformly across the samples
+        l_control_span = self.groups[group][control_pos][control_stream][-1][-1] - self.groups[group][control_pos][control_stream][0][-1]
+        l_drift_span = self.groups[group][drift_pos][drift_stream][-1][-1] - self.groups[group][drift_pos][drift_stream][0][-1]
+        l_drift_count = len(self.groups[group][drift_pos][drift_stream])
+        drift = (l_control_span-l_drift_span)/l_drift_count
+        print(f"adjusting for drift {drift:.9f}")
+
+        cumm = 0
+        for a in self.groups[group][drift_pos][drift_stream]:
+            a[-1] += cumm
+            cumm += drift
+
     def load_array(
         self, group, position, stream, array, regs, hz=None, time_range=None, drift=None
     ):
