@@ -598,7 +598,7 @@ def download_npz_from_metadata(
     segmented: bool = False,
     include_eulers: bool = True,
     include_filtered_emgs: bool = True,
-    include_gait_splits: bool = True,
+    include_gait_splits: bool = False,
     peak_kwargs: dict = None,
 ) -> np.lib.npyio.NpzFile:
     """
